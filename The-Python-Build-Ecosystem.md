@@ -41,7 +41,7 @@ Compile here has the literal sense of running a compilation step. This is common
 
 When distributing to PyPi, a project developer can upload the sdist or wheel (or both) version(s) of the package. When installing a package from PyPi, a wheel distribution will be downloaded instead of an sdist distribution if both are available. 
 
-### Case-Study: Wheel distributions for a python project that contains C code 
+#### Case-Study: Wheel distributions for a python project that contains C code 
 
 In this section, we are going to examine [msgspec](https://github.com/jcrist/msgspec), in which the core library is written in C (or rather Cython) in [this](https://github.com/jcrist/msgspec/blob/main/msgspec/_core.c) file. Let's first have a look at what is there at the official PyPi [repository](https://pypi.org/project/msgspec/0.6.0/#files). 
 
