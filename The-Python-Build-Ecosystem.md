@@ -2,13 +2,27 @@ As a language invented in 1980s, Python has a relatively immature tooling ecosys
 
 ## Build terminology 
 
-## Virtual Environment
+### Virtual Environment
 
 A virtual environment is an isolated package namespace created with `venv` or `virtualenv`. 
 
-### pipx
+#### pipx
 
 Pipx is a python mirror of JS `npx` or Ubuntu `apt`. It allows users to download a Python package - usually a Python CLI tool - and use the CLI tool inside the system shell. It ensures isolation between installed packages by creating a virtual environment for each of them. For instance, suppose you want to install two packages, package A which requires numpy version 2.0 and package B which requires numpy version <=1.5. Installing with pip is a no-no because of clashing numpy versions. Pipx solves this problem by creating separate virtual environments for packages A and B, each with the respective numpy version. 
+
+### Build metadata 
+
+Build metadata contains project metadata that gets populated to PyPi. For instance, the following is the PyPi metadata for `msgspec`:
+
+<img width="266" alt="image" src="https://github.com/user-attachments/assets/4bb1fa83-645c-4514-bc4e-589989e84573">
+
+Note how the project metadata is specified in the [setup.py](https://github.com/jcrist/msgspec/blob/main/setup.py) file in msgspec.
+
+Now contrast this with the metadata of `pystac-generator`
+
+<img width="229" alt="image" src="https://github.com/user-attachments/assets/37f12a56-2ebe-4f81-8d9f-038c8905abeb">
+
+And see how the fields are populated using [pyproject.toml](https://github.com/aus-plant-phenomics-network/stac-generator/blob/hoang/stac-generator-point/pyproject.toml) (the fields under `[project]` table). The official specification is listed under [PyPa](https://packaging.python.org/en/latest/specifications/core-metadata/), and the most recent relevant PEP is [566](https://peps.python.org/pep-0566/). When packaged up, the metadata is stored under `METADATA` in a wheel distribution (usually found under `<package-name>.dist-info`).
 
 ### Build distribution 
 
@@ -39,15 +53,32 @@ Build backend is a program that takes a source tree (a source code repository) a
 
 Popular build backends include `disutils` (deprecated in favor of `setuptools`), `setuptools` and `hatch`.
 
-In the `pyproject.toml` file, the build backend metadata is specified under the `[build-sytem]` table with the key `build-backend`. See [specification](https://peps.python.org/pep-0517/#source-trees). If a `pyproject.toml` file is not provided, the build backend information is specified in the `setup.py` or `setup.cfg` file. See [specification]( 
+In the `pyproject.toml` file, the build backend metadata is specified under the `[build-sytem]` table with the key `build-backend`. See [specification](https://peps.python.org/pep-0517/#source-trees). If a `pyproject.toml` file is not provided, the build backend is obtained by invoking `setup.py` (See issues surrounding setup.py).
+
 
 ## Build frontend 
 
-Is a user interface (a CLI) for the build backend. i.e. the build distribution task is delegated to the build backend. Popular build frontends include `pip` and `build`. 
+Is a user interface (a CLI) for the build backend. i.e it accepts build parameters from the users and delegate the actual build process to the backend. It may also fulfill the task of a build frontend integration tool, which creates a build environment for the build backend and downloads the required dependencies distributions. Popular build frontends include `pip` and `build`. 
 
 ## Upload to PyPi or a [PEP 376](https://peps.python.org/pep-0376/) compatible distribution repository
 
 Once a build distribution has been generated for a package, the artifact can be uploaded to PyPi. The tool to use for this task is [twine](https://twine.readthedocs.io/en/latest/). In the simplest sense, twine is a package that sends an HTTP request to the PyPi server with your authentication information and the distribution data as the body. 
 
+# Motivations for the `pyproject.toml`
+
+## Issues with `setup.py`
+
+## Issues with `requirements.txt`
+
+## Why toml as a file format 
+
+# PDM 
+
+## Why PDM instead of pyenv, venv with `requirements.txt`
+
+## Why PDM over Poetry 
+
+# On-going challenges and future lessons from JS and Rust
+ 
 
 
