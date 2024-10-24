@@ -1,1 +1,1 @@
-Welcome to the stac-generator wiki!
+The purpose of these documents is to demistify PDM.
