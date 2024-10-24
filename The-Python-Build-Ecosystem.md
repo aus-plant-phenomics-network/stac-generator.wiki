@@ -82,17 +82,28 @@ The following diagram describes the general publication workflow and the relevan
 
 ## Issues with `setup.py`
 
+`setup.py` has been the defacto tool for publishing python packages, used by `distutils` and `setuptools`. However, the biggest issue with `setup.py` has been the lack of transparency regarding package metadata: you cannot know in advance the required dependencies and other project metadata unless the file is actually run. The motivation is beautifully describe in [PEP 518](https://peps.python.org/pep-0518/#rationale). As a result of this lack of transparency, `setuptools` is required for previous versions of `pip`, as previously, `pip` has no way of resolving dependencies unless `setup()` is called on `setup.py`. 
+
+The use of `setup.py` also violates the DRY principle. Users will have to list the project dependencies in two places - the `requirements.txt` file and inside `setup.py`. See this historical Stackoverflow [post](https://stackoverflow.com/questions/14399534/reference-requirements-txt-for-the-install-requires-kwarg-in-setuptools-setup-py). At the time, this is accepted as a solution for the reason no other than it is what it is. 
+
+So `pyproject.toml` is a natural evolution, as developers can now provide a static declaration of all metadata in one place. In the simplest case, it is the combination of `requirements.txt` and `setup.py`. The transition from `setup.py` to `pyproject.toml` means that installer now can parse the requirements and other metadata statically without having to run `setup.py`. As the result, `setuptools` is no longer a requirement of pip in [py3.12](https://docs.python.org/3/whatsnew/3.12.html#ensurepip)
+
 ## Issues with `requirements.txt`
 
-## Why toml as a file format 
+Using `requirements.txt` in combination with `setup.py` violates the DRY principle as describe previously. Aside from dependency version requirements, there is no standard for naming and structuring requirement files. For example, test dependencies can be named `requirements.test.txt` or `test-requirements.txt`; the file could be store in the root of the source tree or inside any folder. The limitation of `requirement.txt` is described in [PEP 735](https://peps.python.org/pep-0735/#limitations-of-requirements-txt-files). 
+
+## Why not `setup.cfg` 
+
+[PEP 518](https://peps.python.org/pep-0518/#other-file-formats) specifies the use of `.toml` as the file format. The committee chooses toml over json, yaml, and cfg for its cognitive simplicity, being both human-readable and machine-readble, conciseness, having a clear specification, and being used successfully in the Rust community. 
 
 # PDM 
 
+Tools like `pdm` and `poetry` fit into the build ecosystem by being a one-stop-shop for all steps in the distribution process. They provide features for environment creation and selection, managing dependencies with `pyproject.toml`, and building and deploying distribution to PyPi. This makes it attractive to new users, as package developer now only need to know either `pdm` or `poetry` instead of the whole ecosystem. 
+
 ## Why PDM instead of pyenv, venv with `requirements.txt`
+
+Aside from the issues mentioned in [Issues with requirements.txt](#Issues with `requirements.txt`), PDM serves as a fullstack tool in the whole distribution process, whereas using of venv with requirements.txt only takes care of the development process and not deployment/publication. 
 
 ## Why PDM over Poetry 
 
-# On-going challenges and future lessons from JS and Rust
- 
-
-
+One simple reason : conformant. PDM conforms to PEP standards where Poetry may not. In a sense, Poetry suffers from its own success, being the older package manager. The PEP standards were made following the success of Poetry, but do not follow exactly the way Poetry work. In turn, this makes it difficult for Poetry to be conformant without alienating their entire user base, who may not be up-to-date with all the PEP standards. 
